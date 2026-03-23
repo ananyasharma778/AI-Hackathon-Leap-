@@ -146,8 +146,8 @@ def phase1_eliminate(profile: StudentProfile) -> List[str]:
         if s["total_1yr_cost_avg_inr"] > budget_upper * 1.4:
             eliminated = True
 
-        # Rule 2: CGPA too low — more than 10 percentage points below minimum
-        if cgpa_pct < (s["cgpa_min_pct"] - 10):
+        # Rule 2: CGPA below the country's minimum threshold (hard cutoff)
+        if cgpa_pct < s["cgpa_min_pct"]:
             eliminated = True
 
         # Rule 3: Backlogs exceed the country's hard limit
@@ -367,6 +367,7 @@ def get_top3(profile: StudentProfile) -> Tuple[List[str], Dict[str, float], Dict
     eligible = phase1_eliminate(profile)
 
     # ── Build elimination reasons for ALL ineligible countries ──────────────────
+    cgpa_pct = parse_cgpa_to_pct(profile.cgpa or "65")
     eliminated_reasons: Dict[str, str] = {}
     for country, data in COUNTRY_DB.items():
         if country not in eligible:
@@ -374,6 +375,10 @@ def get_top3(profile: StudentProfile) -> Tuple[List[str], Dict[str, float], Dict
             if backlogs > s["backlogs_allowed"]:
                 eliminated_reasons[country] = (
                     f"{backlogs} backlogs — {country} accepts max {s['backlogs_allowed']}"
+                )
+            elif cgpa_pct < s["cgpa_min_pct"]:
+                eliminated_reasons[country] = (
+                    f"{cgpa_pct:.0f}% academics — {country} requires minimum {s['cgpa_min_pct']}%"
                 )
 
     # ── Expand eligible pool if needed (no last-resort backlog violations) ──────

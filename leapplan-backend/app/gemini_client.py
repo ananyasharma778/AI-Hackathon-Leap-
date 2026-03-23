@@ -11,12 +11,11 @@ load_dotenv()
 _client = None
 
 # Model priority list — tries each in order on rate-limit errors
-# Model list — only paid-tier capable models. gemini-2.0-flash-lite removed
-# because it has limit:0 on free tier and fails immediately.
+# Only gemini-2.5-flash confirmed working; gemini-2.0-flash and gemini-2.0-flash-lite
+# have limit:0 / exhausted quota on free tier.
 MODELS = [
     os.getenv("GEMINI_BULK_MODEL", "gemini-2.5-flash"),
     "gemini-2.5-flash",
-    "gemini-2.0-flash",
 ]
 # Deduplicate while preserving order
 seen = set()
